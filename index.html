@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SS</title>
+  <style>
+    :root {
+      --bg: #111315;
+      --card: #1a1d21;
+      --border: #2c3138;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --ok: #22c55e;
+      --btn: #252a30;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      max-width: 560px;
+      margin: 0 auto;
+      line-height: 1.4;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--accent);
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 13px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--btn);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.06s, background 0.15s;
+      margin-bottom: 8px;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary {
+      background: var(--accent);
+      color: #111315;
+      border-color: var(--accent);
+      font-weight: 800;
+      font-size: 16px;
+    }
+    button.primary:active { background: var(--accent-dark); }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-row button { margin-bottom: 0; font-size: 13px; padding: 10px; }
+    textarea {
+      width: 100%;
+      background: #0d0f11;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      font-family: monospace;
+      margin: 8px 0;
+      resize: vertical;
+    }
+    .log {
+      font-size: 13px;
+      color: var(--muted);
+      max-height: 110px;
+      overflow-y: auto;
+    }
+    .log div {
+      padding: 4px 0;
+      border-bottom: 1px solid #22262b;
+    }
+    .log div:first-child { color: var(--text); }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #262b31;
+      color: var(--ok);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">SS</div>
+      <div class="sub">Industrial Operations</div>
+    </div>
+    <div class="badge" id="saveStatus">Đã lưu</div>
+  </header>
+
+  <div class="grid">
+    <div class="stat">
+      <div class="stat-label">Ngân quỹ</div>
+      <div class="stat-val" id="cash">$0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Tồn kho</div>
+      <div class="stat-val" id="stock">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Đã bán</div>
+      <div class="stat-val" id="sold">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Danh tiếng</div>
+      <div class="stat-val" id="rep">1</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Vận hành</div>
+    <button class="primary" onclick="produce()">+ Lắp ráp (<span id="prodGain">1</span> sp)</button>
+    <button onclick="sell()">Bán hàng ($<span id="unitPrice">120</span> / sp)</button>
+    <div class="row">
+      <span>Dây chuyền tự động: <strong id="autoRate">0</strong> sp/giây</span>
+      <span>Cấp xưởng: <strong id="factoryLvl">1</strong></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Mở rộng & Nâng cấp</div>
+    <button id="btnFactory" onclick="upgradeFactory()">
+      Nâng cấp xưởng — $<span id="factoryCost">300</span>
+    </button>
+    <button id="btnAuto" onclick="buyAuto()">
+      Thuê dây chuyền tự động — $<span id="autoCost">500</span>
+    </button>
+    <button id="btnBrand" onclick="upgradeBrand()">
+      Tăng giá trị thương hiệu — $<span id="brandCost">400</span>
+    </button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Nhật ký</div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Mã Save (chuyển giữa Điện thoại & Laptop)</div>
+    <div class="btn-row">
+      <button onclick="exportSave()">Xuất mã Save</button>
+      <button onclick="importSave()">Nạp mã Save</button>
+    </div>
+    <textarea id="saveBox" rows="3" placeholder="Bấm 'Xuất mã Save' để lấy mã, hoặc dán mã vào đây rồi bấm 'Nạp mã Save'..."></textarea>
+    <button onclick="resetGame()" style="font-size:12px; color:#f87171; margin-bottom:0;">Chơi lại từ đầu</button>
+  </div>
+
+  <script>
+    const SAVE_KEY = "ss_game_save_v1";
+
+    const defaultState = () => ({
+      cash: 100,
+      stock: 0,
+      sold: 0,
+      rep: 1,
+      factoryLvl: 1,
+      autoLines: 0,
+      unitPrice: 120,
+      logs: ["Khởi động dây chuyền SS."]
+    });
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      const badge = document.getElementById("saveStatus");
+      badge.textContent = "Đã lưu";
+    }
+
+    function addLog(msg) {
+      state.logs.unshift(msg);
+      if (state.logs.length > 15) state.logs.pop();
+    }
+
+    function getFactoryCost() { return Math.floor(300 * Math.pow(1.65, state.factoryLvl - 1)); }
+    function getAutoCost() { return Math.floor(500 * Math.pow(1.75, state.autoLines)); }
+    function getBrandCost() { return Math.floor(400 * Math.pow(1.6, state.rep - 1)); }
+
+    function produce() {
+      state.stock += state.factoryLvl;
+      saveState();
+      render();
+    }
+
+    function sell() {
+      if (state.stock <= 0) {
+        addLog("Kho trống — cần lắp ráp thêm sản phẩm.");
+        render();
+        return;
+      }
+      const qty = state.stock;
+      const earned = qty * state.unitPrice;
+      state.cash += earned;
+      state.sold += qty;
+      state.stock = 0;
+      addLog(`Đã bán ${qty} sp, thu $${earned.toLocaleString()}.`);
+      saveState();
+      render();
+    }
+
+    function upgradeFactory() {
+      const cost = getFactoryCost();
+      if (state.cash < cost) return;
+      state.cash -= cost;
+      state.factoryLvl += 1;
+      addLog(`Nâng cấp xưởng lên cấp ${state.factoryLvl}.`);
+      saveState();
+      render();
+    }
+
+    function buyAuto() {
+      const cost = getAutoCost();
+      if (state.cash < cost) return;
+      state.cash -= cost;
+      state.autoLines += 1;
+      addLog(`Đã thêm 1 dây chuyền tự động (tổng: ${state.autoLines}).`);
+      saveState();
+      render();
+    }
+
+    function upgradeBrand() {
+      const cost = getBrandCost();
+      if (state.cash < cost) return;
+      state.cash -= cost;
+      state.rep += 1;
+      state.unitPrice += 45;
+      addLog(`Thương hiệu SS tăng bậc ${state.rep} — giá bán $${state.unitPrice}/sp.`);
+      saveState();
+      render();
+    }
+
+    function exportSave() {
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      const box = document.getElementById("saveBox");
+      box.value = code;
+      box.select();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      addLog("Đã xuất mã Save (copy dán sang máy khác để chơi tiếp).");
+      render();
+    }
+
+    function importSave() {
+      const code = document.getElementById("saveBox").value.trim();
+      if (!code) return;
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(code))));
+        state = { ...defaultState(), ...parsed };
+        addLog("Đã nạp mã Save thành công.");
+        saveState();
+        render();
+      } catch {
+        addLog("Mã Save không hợp lệ, vui lòng kiểm tra lại.");
+        render();
+      }
+    }
+
+    function resetGame() {
+      if (!confirm("Bạn chắc chắn muốn xóa tiến độ và chơi lại từ đầu?")) return;
+      state = defaultState();
+      saveState();
+      render();
+    }
+
+    function render() {
+      document.getElementById("cash").textContent = "$" + state.cash.toLocaleString();
+      document.getElementById("stock").textContent = state.stock.toLocaleString();
+      document.getElementById("sold").textContent = state.sold.toLocaleString();
+      document.getElementById("rep").textContent = state.rep;
+      document.getElementById("prodGain").textContent = state.factoryLvl;
+      document.getElementById("unitPrice").textContent = state.unitPrice;
+      document.getElementById("autoRate").textContent = state.autoLines;
+      document.getElementById("factoryLvl").textContent = state.factoryLvl;
+
+      const fCost = getFactoryCost();
+      const aCost = getAutoCost();
+      const bCost = getBrandCost();
+
+      document.getElementById("factoryCost").textContent = fCost.toLocaleString();
+      document.getElementById("autoCost").textContent = aCost.toLocaleString();
+      document.getElementById("brandCost").textContent = bCost.toLocaleString();
+
+      document.getElementById("btnFactory").disabled = state.cash < fCost;
+      document.getElementById("btnAuto").disabled = state.cash < aCost;
+      document.getElementById("btnBrand").disabled = state.cash < bCost;
+
+      document.getElementById("log").innerHTML = state.logs.map(l => `<div>${l}</div>`).join("");
+    }
+
+    // Dây chuyền tự động chạy mỗi giây
+    setInterval(() => {
+      if (state.autoLines > 0) {
+        state.stock += state.autoLines;
+        saveState();
+        render();
+      }
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
